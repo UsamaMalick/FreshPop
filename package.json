@@ -1,0 +1,6 @@
+{
+    "scripts": {
+        "dev": "cd functions && yarn dev",
+        "deploy": "cd functions && yarn deploy && cd .."
+    }
+}

@@ -1,0 +1,108 @@
+image: node:14.0.0
+
+# And to cache them as well.
+cache:
+    paths:
+        - node_modules/
+        - .yarn
+
+stages:
+    - vars-packages
+    # - lint
+    - build_deploy
+
+vars:
+    stage: vars-packages
+    script:
+        # Packages
+        - yarn global add firebase-tools
+        # Vars
+        # SendGrid
+        - firebase functions:config:set freshpopaps.sendgrid_api_key="$SENDGRID_API_KEY"
+        # Pinterest
+        - firebase functions:config:set freshpopaps.pinterest_client_id="$PINTEREST_CLIENT_ID" freshpopaps.pinterest_client_secret="$PINTEREST_CLIENT_SECRET"
+        # LinkedIn
+        - firebase functions:config:set freshpopaps.linkedin_client_id="$LINKEDIN_CLIENT_ID" freshpopaps.linkedin_client_secret="$LINKEDIN_CLIENT_SECRET"
+        # Twitter
+        - firebase functions:config:set freshpopaps.twiter_api_key="$TWITTER_API_KEY" freshpopaps.twiter_api_secret="$TWITTER_API_SECRET" freshpopaps.twiter_bearer_token="$TWITTER_BEARER_TOKEN"
+        # Facebook
+        - firebase functions:config:set freshpopaps.facebook_app_id="$FACEBOOK_APP_ID" freshpopaps.facebook_app_secret="$FACEBOOK_APP_SECRET"
+
+# eslint:
+#     stage: lint
+#     script:
+#         # switch to main directory
+#         - cd ./functions
+#         # Install eslint
+#         - yarn add eslint @typescript-eslint/eslint-plugin eslint-plugin-jest eslint-config-prettier eslint-plugin-prettier prettier
+#         # Run eslint
+#         - yarn lint
+
+firebase-main:
+    stage: build_deploy
+    only:
+        - main
+    script:
+        # Packages
+        - yarn global add typescript
+        - yarn global add firebase-tools
+        - cd functions
+        - yarn
+        # Set Enviroment
+        - firebase functions:config:set freshpopaps.enviroment="production"
+        # Front-end and Back-end hosts
+        - firebase functions:config:set freshpopaps.frontend_host="$FRONTEND_PROD_HOST" freshpopaps.backend_host="$BACKEND_PROD_HOST"
+        # SquareSpace Credentials
+        - firebase functions:config:set freshpopaps.squarespace_client_id="$SQUARESPACE_CLIENT_ID" freshpopaps.squarespace_client_secret="$SQUARESPACE_CLIENT_SECRET"
+        # Facebook Credentials
+        - firebase functions:config:set freshpopaps.facebook_app_id="$FACEBOOK_APP_ID" freshpopaps.facebook_app_secret="$FACEBOOK_APP_SECRET"
+        # Deploy function
+        - firebase deploy --only functions:prod_api -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN
+        # Deploy poster
+        - firebase deploy --only functions:prod_poster -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN
+
+firebase-acceptance:
+    stage: build_deploy
+    only:
+        - develop
+    script:
+        # Packages
+        - yarn global add typescript
+        - yarn global add firebase-tools
+        - cd functions
+        - yarn
+        # Set Enviroment
+        - firebase functions:config:set freshpopaps.enviroment="acceptance"
+        # Front-end and Back-end hosts
+        - firebase functions:config:set freshpopaps.frontend_host="$FRONTEND_ACC_HOST" freshpopaps.backend_host="$BACKEND_ACC_HOST"
+        # SquareSpace Credentials
+        - firebase functions:config:set freshpopaps.squarespace_client_id="$SQUARESPACE_CLIENT_ID" freshpopaps.squarespace_client_secret="$SQUARESPACE_CLIENT_SECRET"
+        # Facebook Credentials
+        - firebase functions:config:set freshpopaps.facebook_app_id="$FACEBOOK_APP_ID" freshpopaps.facebook_app_secret="$FACEBOOK_APP_SECRET"
+        # Deploy function
+        - firebase deploy --only functions:acc_api -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN
+        # Deploy poster
+        - firebase deploy --only functions:acc_poster -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN
+
+firebase-test:
+    stage: build_deploy
+    only:
+        - /^feature/.*/
+    script:
+        # Packages
+        - yarn global add typescript
+        - yarn global add firebase-tools
+        - cd functions
+        - yarn
+        # Set Enviroment
+        - firebase functions:config:set freshpopaps.enviroment="test"
+        # Front-end and Back-end hosts
+        - firebase functions:config:set freshpopaps.frontend_host="$FRONTEND_DEV_HOST" freshpopaps.backend_host="$BACKEND_DEV_HOST"
+        # SquareSpace Credentials
+        - firebase functions:config:set freshpopaps.squarespace_client_id="$SQUARESPACE_CLIENT_ID" freshpopaps.squarespace_client_secret="$SQUARESPACE_CLIENT_SECRET"
+        # Facebook Credentials
+        - firebase functions:config:set freshpopaps.facebook_app_id="$FACEBOOK_APP_ID" freshpopaps.facebook_app_secret="$FACEBOOK_APP_SECRET"
+        # Deploy function
+        - firebase deploy --only functions:dev_api -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN
+        # Deploy poster
+        - firebase deploy --only functions:dev_poster -m "Pipe $CI_PIPELINE_ID Build $CI_BUILD_ID" --token $FIREBASE_TOKEN

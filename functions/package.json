@@ -1,0 +1,82 @@
+{
+  "name": "node-server-boilerplate",
+  "version": "1.0.0",
+  "description": "Analytics And Ads Data Consumer App",
+  "main": "dist/src/server.js",
+  "scripts": {
+    "dev": "nodemon --watch 'src/**/**/*' -e ts --exec \"yarn build && firebase serve --port 5001\"",
+    "dev-old": "nodemon --watch 'src/**/**/*.ts' --exec ts-node src/server.ts",
+    "firebase-serve": "yarn build && firebase serve --port 5001",
+    "build": "tsc",
+    "start": "rimraf -rf dist/* && yarn build && node dist/src/server.js",
+    "watch": "tsc-watch --onSuccess \"tsc\"  --onFailure \"tsc && echo Compilation Failed\"",
+    "test": "jest --passWithNoTests",
+    "lint": "eslint src --ext ts",
+    "lint-fix": "eslint 'src/**/*.{js,ts,tsx}' --fix",
+    "cleanup": "rimraf dist/*",
+    "rebuild": "rimraf node_module && yarn install && yarn build",
+    "deploy": "yarn && firebase deploy"
+  },
+  "engines": {
+    "node": "14"
+  },
+  "keywords": [],
+  "author": "Trevier Gittens",
+  "license": "ISC",
+  "dependencies": {
+    "@firebase/firestore-types": "^2.5.0",
+    "@sendgrid/mail": "^7.4.7",
+    "@types/axios": "^0.14.0",
+    "@types/cookie-parser": "^1.4.2",
+    "@types/crypto-js": "^4.0.2",
+    "@types/express": "^4.17.4",
+    "@types/node": "^13.11.0",
+    "axios": "^0.21.1",
+    "body-parser": "^1.19.0",
+    "cookie-parser": "^1.4.5",
+    "cors": "^2.8.5",
+    "crypto-js": "^4.1.1",
+    "dotenv": "^10.0.0",
+    "express": "^4.17.1",
+    "firebase-admin": "^9.11.1",
+    "firebase-functions": "^3.15.4",
+    "global": "^4.4.0",
+    "jsonwebtoken": "^8.5.1",
+    "moment": "^2.29.1",
+    "pg": "^8.0.0",
+    "request": "^2.88.2",
+    "request-promise": "^4.2.6",
+    "simple-oauth2": "^4.2.0",
+    "twit": "^2.2.11"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.2.10",
+    "@types/jest": "^26.0.24",
+    "@types/node": "^13.11.0",
+    "@typescript-eslint/eslint-plugin": "^2.29.0",
+    "@typescript-eslint/parser": "^2.29.0",
+    "chai": "^4.2.0",
+    "eslint": "^6.8.0",
+    "eslint-config-airbnb-base": "11.2.0",
+    "eslint-config-prettier": "^6.11.0",
+    "eslint-plugin-import": "2.3.0",
+    "eslint-plugin-jest": "^23.8.2",
+    "eslint-plugin-prettier": "^3.1.3",
+    "eslint-plugin-promise": "3.5.0",
+    "husky": "^4.2.5",
+    "jest": "^26.0.24",
+    "nodemon": "^2.0.13",
+    "prettier": "^2.0.5",
+    "rimraf": "^3.0.2",
+    "supertest": "^4.0.2",
+    "ts-jest": "^26.0.24",
+    "ts-node": "^8.8.2",
+    "tsc-watch": "^4.0.0",
+    "typescript": "^3.8.3"
+  },
+  "husky": {
+    "hooks": {
+      "pre-push": "yarn lint-fix"
+    }
+  }
+}

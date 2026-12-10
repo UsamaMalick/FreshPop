@@ -1,0 +1,6 @@
+
+Deploy backend
+firebase functions:config:set freshpopaps.enviroment="production" && firebase functions:config:set freshpopaps.frontend_host="https://dashboard.aps.freshpop.app" freshpopaps.backend_host="https://us-central1-freshpop-aps.cloudfunctions.net/prod_api" && firebase deploy --only functions:prod_api
+
+Deploy frontend
+firebase functions:config:set freshpopaps.vue_app_pinterest_client_id="1473339" && firebase functions:config:set freshpopaps.vue_app_linkedin_client_id="77d0ne19nw7q38" && npm run deploy --only hosting:production
